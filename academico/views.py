@@ -1,5 +1,7 @@
 
 from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError
 
 from .models import (
     Persona,
@@ -78,8 +80,8 @@ class TituloIntermedioViewSet(viewsets.ModelViewSet):
 # ==========================================================
 # TITULADOS
 # ==========================================================
-
 class TituladoViewSet(viewsets.ModelViewSet):
+
     queryset = (
         Titulado.objects
         .select_related(
@@ -92,4 +94,23 @@ class TituladoViewSet(viewsets.ModelViewSet):
         .all()
         .order_by("id_titulado")
     )
+
     serializer_class = TituladoSerializer
+
+    # Todas las operaciones de titulados requieren autenticación.
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+
+        id_usuario = self.request.user.id
+
+        if not id_usuario:
+            raise ValidationError({
+                "id_usuario_registro": (
+                    "No se pudo identificar al usuario autenticado."
+                )
+            })
+
+        serializer.save(
+            id_usuario_registro=id_usuario
+        )
