@@ -109,6 +109,10 @@ class GradoAcademicoSerializer(serializers.ModelSerializer):
 
 class ProgramaSerializer(serializers.ModelSerializer):
 
+    # Desactivamos el validador automático de DRF.
+    # La validación personalizada se realizará en validate_nombre().
+    nombre = serializers.CharField(validators=[])
+
     class Meta:
         model = Programa
         fields = [
@@ -117,6 +121,36 @@ class ProgramaSerializer(serializers.ModelSerializer):
             "descripcion",
             "estado",
         ]
+        read_only_fields = ["id_programa"]
+
+    def validate_nombre(self, value):
+
+        nombre = value.strip()
+
+        if not nombre:
+            raise serializers.ValidationError(
+                "El nombre del programa es obligatorio."
+            )
+
+        nombre_normalizado = nombre.lower()
+
+        existe = Programa.objects.annotate(
+            nombre_normalizado=Lower(Trim("nombre"))
+        ).filter(
+            nombre_normalizado=nombre_normalizado
+        )
+
+        # Si estamos actualizando, excluimos el registro actual.
+        if self.instance:
+            existe = existe.exclude(pk=self.instance.pk)
+
+        if existe.exists():
+            raise serializers.ValidationError(
+                "Ya existe un programa con ese nombre."
+            )
+
+        return nombre
+
 
 
 # ==========================================================
