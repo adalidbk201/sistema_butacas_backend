@@ -126,18 +126,57 @@ class PlanificacionPrograma(models.Model):
 
 
 
+
 class TituloIntermedio(models.Model):
     id_titulo_intermedio = models.AutoField(primary_key=True)
 
-    nombre_titulo = models.CharField(max_length=255, null=True, blank=True)
-    descripcion = models.TextField(null=True, blank=True)
-    estado = models.CharField(max_length=30, null=True, blank=True)
+    nombre_titulo = models.CharField(
+        max_length=255,
+    )
+
+    descripcion = models.TextField()
+
+    estado = models.CharField(
+        max_length=30,
+        choices=[
+            ("ACTIVO", "ACTIVO"),
+            ("INACTIVO", "INACTIVO"),
+        ],
+    )
 
     class Meta:
         db_table = '"academico"."psg_titulo_intermedio"'
 
+        constraints = [
+            models.UniqueConstraint(
+                Lower(Trim("nombre_titulo")),
+                name="uq_titulo_intermedio_nombre",
+            ),
+            models.CheckConstraint(
+                condition=~Q(nombre_titulo=""),
+                name="ck_titulo_intermedio_nombre_no_vacio",
+            ),
+            models.CheckConstraint(
+                condition=~Q(nombre_titulo__regex=r"^\s*$"),
+                name="ck_titulo_intermedio_nombre_no_espacios",
+            ),
+            models.CheckConstraint(
+                condition=~Q(descripcion=""),
+                name="ck_titulo_intermedio_descripcion_no_vacia",
+            ),
+            models.CheckConstraint(
+                condition=~Q(descripcion__regex=r"^\s*$"),
+                name="ck_titulo_intermedio_descripcion_no_espacios",
+            ),
+            models.CheckConstraint(
+                condition=Q(estado__in=["ACTIVO", "INACTIVO"]),
+                name="ck_titulo_intermedio_estado",
+            ),
+        ]
+
     def __str__(self):
         return self.nombre_titulo or ""
+
 
 
 class Titulado(models.Model):
