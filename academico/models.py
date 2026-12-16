@@ -4,23 +4,53 @@ from django.db.models.functions import Now
 from django.db.models import Q
 from django.db.models.functions import Lower, Trim
 
+
 class Persona(models.Model):
     id_persona = models.AutoField(primary_key=True)
 
-    nro_documento = models.CharField(max_length=20, null=True, blank=True)
-    nombres = models.CharField(max_length=255, null=True, blank=True)
-    apellido_paterno = models.CharField(max_length=255, null=True, blank=True)
-    apellido_materno = models.CharField(max_length=255, null=True, blank=True)
-    fecha_nacimiento = models.DateField(null=True, blank=True)
-    celular = models.CharField(max_length=20, null=True, blank=True)
-    correo = models.EmailField(max_length=254, null=True, blank=True)
-    estado = models.CharField(max_length=30, null=True, blank=True)
+    nro_documento = models.CharField(
+        max_length=20,
+    )
+
+    nombres = models.CharField(
+        max_length=255,
+    )
+
+    apellido_paterno = models.CharField(
+        max_length=255,
+    )
+
+    apellido_materno = models.CharField(
+        max_length=255,
+    )
+
+    fecha_nacimiento = models.DateField()
+
+    celular = models.CharField(
+        max_length=20,
+    )
+
+    correo = models.EmailField(
+        max_length=254,
+    )
+
+    estado = models.CharField(
+        max_length=30,
+    )
 
     class Meta:
         db_table = '"academico"."psg_persona"'
 
+        constraints = [
+            models.UniqueConstraint(
+                Trim("nro_documento"),
+                name="uq_persona_nro_documento_trim",
+            ),
+        ]
+
     def __str__(self):
-        return f"{self.nombres or ''} {self.apellido_paterno or ''}".strip()
+        return f"{self.nombres} {self.apellido_paterno}".strip()
+
 
 
 class GradoAcademico(models.Model):
