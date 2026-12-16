@@ -52,18 +52,27 @@ class GradoAcademico(models.Model):
         return self.nombre_grado or ""
 
 
+
 class Programa(models.Model):
     id_programa = models.AutoField(primary_key=True)
 
-    nombre = models.CharField(max_length=255, null=True, blank=True)
-    descripcion = models.TextField(null=True, blank=True)
-    estado = models.CharField(max_length=30, null=True, blank=True)
+    nombre = models.CharField(max_length=255)
+    descripcion = models.TextField()
+    estado = models.CharField(max_length=30)
 
     class Meta:
         db_table = '"academico"."psg_programa"'
 
+        constraints = [
+            models.UniqueConstraint(
+                Lower(Trim("nombre")),
+                name="uq_programa_nombre",
+            ),
+        ]
+
     def __str__(self):
         return self.nombre or ""
+
 
 
 class PlanificacionPrograma(models.Model):
