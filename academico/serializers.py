@@ -1,6 +1,7 @@
 
 from rest_framework import serializers
 from django.db.models.functions import Lower, Trim
+from django.utils import timezone
 
 from .models import (
     Persona,
@@ -241,6 +242,14 @@ class TituladoSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
 
+    def validate_fecha_emision(self, value):
+        if value < timezone.localdate():
+            raise serializers.ValidationError(
+                "La fecha de emisión no puede ser anterior a hoy."
+            )
+
+        return value
+        
     class Meta:
         model = Titulado
         fields = [
