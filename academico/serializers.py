@@ -229,7 +229,17 @@ class PlanificacionProgramaSerializer(serializers.ModelSerializer):
 # TITULO INTERMEDIO
 # ==========================================================
 
+
 class TituloIntermedioSerializer(serializers.ModelSerializer):
+
+    nombre_titulo = serializers.CharField(
+        max_length=255,
+        validators=[],
+    )
+
+    descripcion = serializers.CharField(
+        trim_whitespace=False,
+    )
 
     class Meta:
         model = TituloIntermedio
@@ -239,6 +249,48 @@ class TituloIntermedioSerializer(serializers.ModelSerializer):
             "descripcion",
             "estado",
         ]
+        read_only_fields = ["id_titulo_intermedio"]
+
+    def validate_nombre_titulo(self, value):
+
+        nombre = value.strip()
+
+        if not nombre:
+            raise serializers.ValidationError(
+                "El nombre del título intermedio es obligatorio."
+            )
+
+        nombre_normalizado = nombre.lower()
+
+        existe = TituloIntermedio.objects.annotate(
+            nombre_normalizado=Lower(Trim("nombre_titulo"))
+        ).filter(
+            nombre_normalizado=nombre_normalizado
+        )
+
+        if self.instance:
+            existe = existe.exclude(
+                pk=self.instance.pk
+            )
+
+        if existe.exists():
+            raise serializers.ValidationError(
+                "Ya existe un título intermedio con ese nombre."
+            )
+
+        return nombre
+
+    def validate_descripcion(self, value):
+
+        descripcion = value.strip()
+
+        if not descripcion:
+            raise serializers.ValidationError(
+                "La descripción del título intermedio es obligatoria."
+            )
+
+        return descripcion
+
 
 
 # ==========================================================
