@@ -249,7 +249,7 @@ class TituladoSerializer(serializers.ModelSerializer):
             )
 
         return value
-        
+
     class Meta:
         model = Titulado
         fields = [
@@ -270,4 +270,5 @@ class TituladoSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id_titulado",
             "fecha_creacion",
+            "id_usuario_registro",
         ]
