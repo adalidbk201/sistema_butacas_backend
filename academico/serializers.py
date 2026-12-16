@@ -46,6 +46,58 @@ class GradoAcademicoSerializer(serializers.ModelSerializer):
             "jerarquia",
             "estado",
         ]
+        read_only_fields = ["id_grado_academico"]
+
+    def validate_nombre_grado(self, value):
+        nombre = value.strip()
+
+        if not nombre:
+            raise serializers.ValidationError(
+                "El nombre del grado académico es obligatorio."
+            )
+
+        nombre_normalizado = nombre.lower()
+
+        existe = GradoAcademico.objects.annotate(
+            nombre_normalizado=Lower(Trim("nombre_grado"))
+        ).filter(
+            nombre_normalizado=nombre_normalizado
+        )
+
+        if self.instance:
+            existe = existe.exclude(
+                pk=self.instance.pk
+            )
+
+        if existe.exists():
+            raise serializers.ValidationError(
+                "Ya existe un grado académico con ese nombre."
+            )
+
+        return nombre
+
+    def validate_jerarquia(self, value):
+
+        if value <= 0:
+            raise serializers.ValidationError(
+                "La jerarquía debe ser mayor que cero."
+            )
+
+        existe = GradoAcademico.objects.filter(
+            jerarquia=value
+        )
+
+        if self.instance:
+            existe = existe.exclude(
+                pk=self.instance.pk
+            )
+
+        if existe.exists():
+            raise serializers.ValidationError(
+                "Ya existe un grado académico con esa jerarquía."
+            )
+
+        return value
 
 
 # ==========================================================
