@@ -1,5 +1,6 @@
 
 from rest_framework import serializers
+from django.db.models.functions import Lower, Trim
 
 from .models import (
     Persona,
