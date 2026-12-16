@@ -37,7 +37,12 @@ class PersonaSerializer(serializers.ModelSerializer):
 # GRADO ACADEMICO
 # ==========================================================
 
+
 class GradoAcademicoSerializer(serializers.ModelSerializer):
+
+    # Desactivamos el validador automático de unicidad de DRF.
+    # La validación personalizada se realizará en validate_jerarquia().
+    jerarquia = serializers.IntegerField(validators=[])
 
     class Meta:
         model = GradoAcademico
@@ -66,9 +71,7 @@ class GradoAcademicoSerializer(serializers.ModelSerializer):
         )
 
         if self.instance:
-            existe = existe.exclude(
-                pk=self.instance.pk
-            )
+            existe = existe.exclude(pk=self.instance.pk)
 
         if existe.exists():
             raise serializers.ValidationError(
@@ -89,9 +92,7 @@ class GradoAcademicoSerializer(serializers.ModelSerializer):
         )
 
         if self.instance:
-            existe = existe.exclude(
-                pk=self.instance.pk
-            )
+            existe = existe.exclude(pk=self.instance.pk)
 
         if existe.exists():
             raise serializers.ValidationError(
@@ -99,6 +100,7 @@ class GradoAcademicoSerializer(serializers.ModelSerializer):
             )
 
         return value
+
 
 
 # ==========================================================
