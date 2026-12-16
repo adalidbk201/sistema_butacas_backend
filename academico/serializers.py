@@ -17,7 +17,14 @@ from .models import (
 # PERSONA
 # ==========================================================
 
+
 class PersonaSerializer(serializers.ModelSerializer):
+
+    nro_documento = serializers.CharField(
+        max_length=20,
+        trim_whitespace=False,
+        validators=[],
+    )
 
     class Meta:
         model = Persona
@@ -32,6 +39,36 @@ class PersonaSerializer(serializers.ModelSerializer):
             "correo",
             "estado",
         ]
+        read_only_fields = ["id_persona"]
+
+    def validate_nro_documento(self, value):
+        documento = value.strip()
+
+        if not documento:
+            raise serializers.ValidationError(
+                "El número de documento no puede estar vacío."
+            )
+
+        existentes = (
+            Persona.objects
+            .annotate(
+                documento_normalizado=Trim("nro_documento")
+            )
+            .filter(documento_normalizado=documento)
+        )
+
+        if self.instance:
+            existentes = existentes.exclude(
+                pk=self.instance.pk
+            )
+
+        if existentes.exists():
+            raise serializers.ValidationError(
+                "Ya existe una persona con ese número de documento."
+            )
+
+        return documento
+
 
 
 # ==========================================================
