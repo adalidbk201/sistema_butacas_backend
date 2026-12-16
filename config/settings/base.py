@@ -97,16 +97,12 @@ TEMPLATES = [
 # ==========================================================
 
 REST_FRAMEWORK = {
-    # Posteriormente agregaremos la autenticación JWT de Keycloak.
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
-
-    # Temporalmente permitimos solicitudes mientras desarrollamos.
-    # Después configuraremos los permisos según los roles de Keycloak.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core.authentication.KeycloakJWTAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.AllowAny",
     ],
-
-    # No utilizaremos el modelo de usuario de Django.
     "UNAUTHENTICATED_USER": None,
 }
 
