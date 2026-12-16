@@ -76,6 +76,7 @@ class Programa(models.Model):
 
 
 
+
 class PlanificacionPrograma(models.Model):
     id_planificacion_programa = models.AutoField(primary_key=True)
 
@@ -93,13 +94,35 @@ class PlanificacionPrograma(models.Model):
 
     fecha_fin = models.DateField()
 
-    estado = models.CharField(max_length=30)
+    estado = models.CharField(
+        max_length=30,
+        choices=[
+            ("ACTIVO", "ACTIVO"),
+            ("INACTIVO", "INACTIVO"),
+        ],
+    )
 
     class Meta:
         db_table = '"academico"."psg_planificacion_programa"'
 
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(gestion__gte=1000, gestion__lte=9999),
+                name="ck_planificacion_gestion",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(fecha_fin__gte=models.F("fecha_inicio")),
+                name="ck_planificacion_fechas",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(estado__in=["ACTIVO", "INACTIVO"]),
+                name="ck_planificacion_estado",
+            ),
+        ]
+
     def __str__(self):
         return f"{self.programa} - {self.gestion}"
+
 
 
 

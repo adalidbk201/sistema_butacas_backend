@@ -161,6 +161,7 @@ class ProgramaSerializer(serializers.ModelSerializer):
 # PLANIFICACION PROGRAMA
 # ==========================================================
 
+
 class PlanificacionProgramaSerializer(serializers.ModelSerializer):
 
     programa = ProgramaSerializer(read_only=True)
@@ -182,6 +183,46 @@ class PlanificacionProgramaSerializer(serializers.ModelSerializer):
             "fecha_fin",
             "estado",
         ]
+
+    def validate_gestion(self, value):
+        if not 1000 <= value <= 9999:
+            raise serializers.ValidationError(
+                "La gestión debe ser un año de cuatro dígitos."
+            )
+
+        return value
+
+    def validate_estado(self, value):
+        estados_permitidos = ["ACTIVO", "INACTIVO"]
+
+        if value not in estados_permitidos:
+            raise serializers.ValidationError(
+                "El estado debe ser ACTIVO o INACTIVO."
+            )
+
+        return value
+
+    def validate(self, attrs):
+        fecha_inicio = attrs.get(
+            "fecha_inicio",
+            getattr(self.instance, "fecha_inicio", None),
+        )
+
+        fecha_fin = attrs.get(
+            "fecha_fin",
+            getattr(self.instance, "fecha_fin", None),
+        )
+
+        if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+            raise serializers.ValidationError({
+                "fecha_fin": (
+                    "La fecha de fin debe ser igual o posterior "
+                    "a la fecha de inicio."
+                )
+            })
+
+        return attrs
+
 
 
 # ==========================================================
