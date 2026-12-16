@@ -111,7 +111,10 @@ class ProgramaSerializer(serializers.ModelSerializer):
 
     # Desactivamos el validador automático de DRF.
     # La validación personalizada se realizará en validate_nombre().
-    nombre = serializers.CharField(validators=[])
+    nombre = serializers.CharField(
+        max_length=255,
+        validators=[]
+    )
 
     class Meta:
         model = Programa
