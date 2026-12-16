@@ -1,7 +1,8 @@
 
 from django.db import models
 from django.db.models.functions import Now
-
+from django.db.models import Q
+from django.db.models.functions import Lower, Trim
 
 class Persona(models.Model):
     id_persona = models.AutoField(primary_key=True)
@@ -25,12 +26,27 @@ class Persona(models.Model):
 class GradoAcademico(models.Model):
     id_grado_academico = models.AutoField(primary_key=True)
 
-    nombre_grado = models.CharField(max_length=255, null=True, blank=True)
-    jerarquia = models.IntegerField(null=True, blank=True)
+    nombre_grado = models.CharField(max_length=255)
+    jerarquia = models.IntegerField()
     estado = models.CharField(max_length=30, null=True, blank=True)
 
     class Meta:
         db_table = '"academico"."psg_grado_academico"'
+
+        constraints = [
+            models.UniqueConstraint(
+                Lower(Trim("nombre_grado")),
+                name="uq_grado_academico_nombre",
+            ),
+            models.UniqueConstraint(
+                fields=["jerarquia"],
+                name="uq_grado_academico_jerarquia",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(jerarquia__gt=0),
+                name="ck_grado_academico_jerarquia",
+            ),
+        ]
 
     def __str__(self):
         return self.nombre_grado or ""
