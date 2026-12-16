@@ -1,10 +1,15 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 
 @api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def health_check(request):
     return Response({
         "status": "success",
-        "message": "El backend del Sistema de Gestión de Butacas está funcionando correctamente."
+        "message": "Autenticación con Keycloak correcta.",
+        "usuario_autenticado": request.user.is_authenticated,
+        "id_usuario": request.user.id,
+        "nombre_usuario": request.user.username,
     })
