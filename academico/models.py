@@ -151,7 +151,6 @@ class Titulado(models.Model):
 
     nro_titulo = models.CharField(
         max_length=255,
-        unique=True,
     )
     fecha_emision = models.DateField()
     fecha_creacion = models.DateTimeField(
@@ -163,6 +162,13 @@ class Titulado(models.Model):
 
     class Meta:
         db_table = '"academico"."psg_titulado"'
+
+        constraints = [
+            models.UniqueConstraint(
+                Trim("nro_titulo"),
+                name="uq_titulado_nro_titulo_trim",
+            ),
+        ]
 
     def __str__(self):
         return f"Titulado {self.id_titulado}"
