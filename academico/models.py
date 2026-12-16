@@ -149,8 +149,11 @@ class Titulado(models.Model):
         db_index=False,
     )
 
-    nro_titulo = models.CharField(max_length=255, null=True, blank=True)
-    fecha_emision = models.DateField(null=True, blank=True)
+    nro_titulo = models.CharField(
+        max_length=255,
+        unique=True,
+    )
+    fecha_emision = models.DateField()
     fecha_creacion = models.DateTimeField(
         db_default=Now(),
         null=True,
