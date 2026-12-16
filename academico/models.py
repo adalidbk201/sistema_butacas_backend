@@ -75,6 +75,7 @@ class Programa(models.Model):
 
 
 
+
 class PlanificacionPrograma(models.Model):
     id_planificacion_programa = models.AutoField(primary_key=True)
 
@@ -86,16 +87,20 @@ class PlanificacionPrograma(models.Model):
         db_index=False,
     )
 
-    gestion = models.IntegerField(null=True, blank=True)
-    fecha_inicio = models.DateField(null=True, blank=True)
-    fecha_fin = models.DateField(null=True, blank=True)
-    estado = models.CharField(max_length=30, null=True, blank=True)
+    gestion = models.IntegerField()
+
+    fecha_inicio = models.DateField()
+
+    fecha_fin = models.DateField()
+
+    estado = models.CharField(max_length=30)
 
     class Meta:
         db_table = '"academico"."psg_planificacion_programa"'
 
     def __str__(self):
-        return f"{self.programa} - {self.gestion or ''}"
+        return f"{self.programa} - {self.gestion}"
+
 
 
 class TituloIntermedio(models.Model):
