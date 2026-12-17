@@ -372,6 +372,37 @@ class TituladoSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
 
+    def validate_nro_titulo(self, value):
+
+        nro_titulo = value.strip()
+
+        if not nro_titulo:
+            raise serializers.ValidationError(
+                "El número de título no puede estar vacío."
+            )
+
+        existentes = (
+            Titulado.objects
+            .annotate(
+                nro_titulo_normalizado=Trim("nro_titulo")
+            )
+            .filter(
+                nro_titulo_normalizado=nro_titulo
+            )
+        )
+
+        if self.instance:
+            existentes = existentes.exclude(
+                pk=self.instance.pk
+            )
+
+        if existentes.exists():
+            raise serializers.ValidationError(
+                "Ya existe un titulado con ese número de título."
+            )
+
+        return nro_titulo
+
     def validate_fecha_emision(self, value):
         if value < timezone.localdate():
             raise serializers.ValidationError(
