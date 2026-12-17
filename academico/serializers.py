@@ -336,6 +336,12 @@ class TituloIntermedioSerializer(serializers.ModelSerializer):
 
 class TituladoSerializer(serializers.ModelSerializer):
 
+    nro_titulo = serializers.CharField(
+        max_length=255,
+        trim_whitespace=False,
+        validators=[],
+    )
+
     persona = PersonaSerializer(read_only=True)
 
     id_persona = serializers.PrimaryKeyRelatedField(
